@@ -21,6 +21,56 @@ petakit --check
 
 This prints GPU status and dependency versions. The engine auto-detects CUDA GPUs and falls back to CPU if none are available.
 
+## Windows Setup
+
+### Option A — prebuilt GUI (no Python needed)
+
+1. Download the latest Windows build:
+   **[petakit-gui-windows-x64.zip](https://github.com/maragall/deconvolution/releases/download/win-preview-20260629/petakit-gui-windows-x64-20260629.zip)**
+   (see all builds on the [Releases page](https://github.com/maragall/deconvolution/releases)).
+2. **Right-click the `.zip` → Properties → tick *Unblock* → Apply**, then **Extract All…** to a short path like `C:\petakit-gui`.
+   - Extract the *whole* folder — `petakit-gui.exe` needs its sibling `_internal\` folder. Don't run it from inside the zip viewer (it'll open in an archive app instead of running).
+3. Run `petakit-gui\petakit-gui.exe`.
+4. On the **"Windows protected your PC"** SmartScreen prompt → **More info → Run anyway** (the exe is unsigned, not unsafe).
+
+The build bundles CuPy — it uses an NVIDIA GPU with a CUDA-12 driver if present, otherwise falls back to CPU.
+
+### Option B — run from source (fallback)
+
+Prereqs: **Python 3.11** (check *"Add Python to PATH"* during install) and **Git**.
+
+```powershell
+git clone https://github.com/maragall/deconvolution
+cd deconvolution
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process -Bypass
+python -m pip install --upgrade pip
+
+# install the package without deps so GPU stays optional
+pip install --no-deps .
+
+# core engine deps
+pip install "numpy>=2.0" tifffile scipy psfmodels psutil
+
+# GUI deps
+pip install pyqt5 "ndviewer-light @ git+https://github.com/Cephla-Lab/ndviewer_light.git"
+pip install PyOpenGL pyconify zarr Pillow colorspacious viscm numba ml-dtypes
+
+# GPU ONLY if the machine has an NVIDIA GPU + CUDA-12 driver (skip otherwise — CPU fallback is automatic)
+pip install cupy-cuda12x
+```
+
+Verify and launch:
+
+```powershell
+python -c "from petakit import engine; print(engine.gpu_info())"   # GPU name, or CPU fallback
+petakit-gui                                                        # GUI
+petakit "C:\path\to\20x_FoxChase_488_555_640" --channel 561        # headless CLI (add --no-gpu to force CPU)
+```
+
+Troubleshooting: `git` not found → install Git and reopen PowerShell (the viewer dep is fetched via git); PyQt window won't open → `pip install -U pyqt5` in a fresh shell; first CPU deconvolution is slow → demo a single channel/FOV.
+
 ## Usage
 
 ### GUI
