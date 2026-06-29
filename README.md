@@ -23,19 +23,21 @@ This prints GPU status and dependency versions. The engine auto-detects CUDA GPU
 
 ## Windows Setup
 
-### Option A — prebuilt GUI (no Python needed)
+### How to install the deconvolution program (Windows)
+
+Pick one of the two ways to install.
+
+**A — Prebuilt GUI (no Python needed):**
 
 1. Download the latest Windows build:
    **[petakit-gui-windows-x64.zip](https://github.com/maragall/deconvolution/releases/download/win-preview-20260629/petakit-gui-windows-x64-20260629.zip)**
-   (see all builds on the [Releases page](https://github.com/maragall/deconvolution/releases)).
-2. **Right-click the `.zip` → Properties → tick *Unblock* → Apply**, then **Extract All…** to a short path like `C:\petakit-gui`.
-   - Extract the *whole* folder — `petakit-gui.exe` needs its sibling `_internal\` folder. Don't run it from inside the zip viewer (it'll open in an archive app instead of running).
-3. Run `petakit-gui\petakit-gui.exe`.
-4. On the **"Windows protected your PC"** SmartScreen prompt → **More info → Run anyway** (the exe is unsigned, not unsafe).
+   (all builds: [Releases page](https://github.com/maragall/deconvolution/releases)).
+2. **Right-click the `.zip` → Properties → tick *Unblock* → Apply.**
+3. **Extract All…** to a short path like `C:\petakit-gui`. Extract the *whole* folder — `petakit-gui.exe` needs its sibling `_internal\` folder next to it.
 
-The build bundles CuPy — it uses an NVIDIA GPU with a CUDA-12 driver if present, otherwise falls back to CPU.
+That's the install — no further steps.
 
-### Option B — run from source (fallback)
+**B — From source (Python):**
 
 Prereqs: **Python 3.11** (check *"Add Python to PATH"* during install) and **Git**.
 
@@ -57,19 +59,32 @@ pip install "numpy>=2.0" tifffile scipy psfmodels psutil
 pip install pyqt5 "ndviewer-light @ git+https://github.com/Cephla-Lab/ndviewer_light.git"
 pip install PyOpenGL pyconify zarr Pillow colorspacious viscm numba ml-dtypes
 
-# GPU ONLY if the machine has an NVIDIA GPU + CUDA-12 driver (skip otherwise — CPU fallback is automatic)
+# GPU ONLY if the machine has an NVIDIA GPU + CUDA-12 driver
+# (skip otherwise — CPU fallback is automatic)
 pip install cupy-cuda12x
 ```
 
-Verify and launch:
+### How to run the deconvolution program (Windows)
+
+**If you installed the prebuilt GUI (A):**
+
+1. Open `C:\petakit-gui` and run **`petakit-gui.exe`** (run it from the extracted folder, not from inside the zip viewer — otherwise it opens in an archive app instead of running).
+2. On the **"Windows protected your PC"** SmartScreen prompt → **More info → Run anyway** (the exe is unsigned, not unsafe).
+3. Drag your acquisition folder (the one containing `ome_tiff\`) onto the drop zone, pick a channel, click **Run Deconvolution**.
+
+The prebuilt GUI bundles CuPy — it uses an NVIDIA GPU with a CUDA-12 driver if present, otherwise falls back to CPU.
+
+**If you installed from source (B):**
 
 ```powershell
-python -c "from petakit import engine; print(engine.gpu_info())"   # GPU name, or CPU fallback
-petakit-gui                                                        # GUI
-petakit "C:\path\to\20x_FoxChase_488_555_640" --channel 561        # headless CLI (add --no-gpu to force CPU)
+.\.venv\Scripts\Activate.ps1                                       # activate the env first
+python -c "from petakit import engine; print(engine.gpu_info())"   # verify: GPU name, or CPU fallback
+
+petakit-gui                                                        # launch the GUI
+petakit "C:\path\to\20x_FoxChase_488_555_640" --channel 561        # or headless CLI (add --no-gpu to force CPU)
 ```
 
-Troubleshooting: `git` not found → install Git and reopen PowerShell (the viewer dep is fetched via git); PyQt window won't open → `pip install -U pyqt5` in a fresh shell; first CPU deconvolution is slow → demo a single channel/FOV.
+Troubleshooting: `git` not found during install → install Git and reopen PowerShell (the viewer dep is fetched via git); PyQt window won't open → `pip install -U pyqt5` in a fresh shell; first CPU deconvolution is slow → demo a single channel/FOV.
 
 ## Usage
 
