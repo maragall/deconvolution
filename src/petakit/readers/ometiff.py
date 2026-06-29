@@ -78,7 +78,11 @@ class OMETiffReader(AcquisitionReader):
 
     def iter_fovs(self) -> Iterator[FOV]:
         """Yield unique FOVs from OME-TIFF files."""
-        pattern = re.compile(r"^([a-zA-Z]+\d+)_(\d+)\.ome\.tiff$")
+        # Squid names OME-TIFFs "{region_id}_{fov}.ome.tiff" where region_id is a
+        # free-form string (well name "A1", a region index, or "current") — see
+        # Cephla-Lab/Squid utils_ome_tiff_writer.ome_base_name. Match any region,
+        # taking the trailing "_<int>" as the FOV index.
+        pattern = re.compile(r"^(.+)_(\d+)\.ome\.tiff$")
 
         for f in sorted(self.ome_dir.glob("*.ome.tiff")):
             if match := pattern.match(f.name):
