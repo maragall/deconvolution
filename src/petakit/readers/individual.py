@@ -70,7 +70,9 @@ class IndividualReader(AcquisitionReader):
     def iter_fovs(self) -> Iterator[FOV]:
         """Yield unique FOVs."""
         seen = set()
-        pattern = re.compile(r"^([a-zA-Z]+\d+)_(\d+)_\d+_Fluorescence")
+        # region_id is free-form (well name, index, or "current"); the FOV is the
+        # numeric field before the z-index. Match any region.
+        pattern = re.compile(r"^(.+)_(\d+)_\d+_Fluorescence")
 
         for subdir in sorted(self.root.iterdir()):
             if not subdir.is_dir():
