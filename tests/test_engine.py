@@ -102,3 +102,37 @@ class TestTiling:
 
         # Tiled result should be close (not identical due to boundary effects)
         np.testing.assert_allclose(tiled, direct, rtol=0.3, atol=0.01)
+
+
+class TestWithoutCupy:
+    """cupy is the CUDA payload (``petakit[cuda12]``), never a hard requirement: the CPU
+    path must import and solve with cupy entirely absent."""
+
+    def test_cupy_is_an_optional_extra_not_a_core_dependency(self):
+        import re
+        from pathlib import Path
+
+        text = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text()
+        core = re.search(r"^dependencies\s*=\s*\[(.*?)\]", text, re.S | re.M).group(1)
+        assert "cupy" not in core, "cupy-cuda12x is back in the core dependencies"
+        assert re.search(r"^cuda12\s*=\s*\[.*cupy-cuda12x", text, re.M), \
+            "the cuda12 extra must name cupy-cuda12x"
+
+    def test_import_and_rl_run_with_cupy_hidden(self, synthetic_stack, synthetic_psf,
+                                                 monkeypatch):
+        import sys
+
+        monkeypatch.setitem(sys.modules, "cupy", None)     # `import cupy` -> ImportError
+        gpu_first = rl(synthetic_stack, synthetic_psf, n_iter=2, gpu=True)
+        cpu = rl(synthetic_stack, synthetic_psf, n_iter=2, gpu=False)
+        np.testing.assert_array_equal(gpu_first, cpu)
+
+    def test_a_fresh_interpreter_imports_petakit_without_cupy(self):
+        import subprocess
+        import sys
+
+        code = ("import sys; sys.modules['cupy'] = None; import petakit; "
+                "print(petakit.gpu_info())")
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                             check=True).stdout
+        assert "using CPU" in out

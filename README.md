@@ -49,19 +49,16 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process -Bypass
 python -m pip install --upgrade pip
 
-# install the package without deps so GPU stays optional
-pip install --no-deps .
-
-# core engine deps
-pip install "numpy>=2.0" tifffile scipy psfmodels psutil
+# GPU is optional: the core install has no cupy in it
+pip install .
 
 # GUI deps
 pip install pyqt5 "ndviewer-light @ git+https://github.com/Cephla-Lab/ndviewer_light.git"
 pip install PyOpenGL pyconify zarr Pillow colorspacious viscm numba ml-dtypes
 
 # GPU ONLY if the machine has an NVIDIA GPU + CUDA-12 driver
-# (skip otherwise — CPU fallback is automatic)
-pip install cupy-cuda12x
+# (skip otherwise; CPU fallback is automatic)
+pip install ".[cuda12]"
 ```
 
 ### How to run the deconvolution program (Windows)

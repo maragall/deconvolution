@@ -11,11 +11,13 @@ dependencies = [
     "scipy",
     "psfmodels",
     "psutil",
-    "cupy-cuda12x",
 ]
 
 [project.optional-dependencies]
-gui = ["pyqt5", "ndviewer-light @ git+https://github.com/Cephla-Lab/ndviewer_light.git"]
+# The CUDA payload. Optional, not core: cupy-cuda12x has no macOS wheel and needs a CUDA-12
+# driver, while the engine's cupy import is guarded and the CPU path runs without it.
+cuda12 = ["cupy-cuda12x"]
+gui =["pyqt5", "ndviewer-light @ git+https://github.com/Cephla-Lab/ndviewer_light.git"]
 dev = ["pytest"]
 
 [project.scripts]
